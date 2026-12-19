@@ -1,7 +1,6 @@
 import datetime
 import mailbox
 import os
-import quopri
 import re
 from email.header import decode_header
 from email.utils import mktime_tz, parsedate_tz
@@ -51,7 +50,6 @@ def decode_mime_header(value):
 
 
 def clean_content(content_bytes):
-    content_bytes = quopri.decodestring(content_bytes)
     try:
         content_str = content_bytes.decode("utf-8")
     except UnicodeDecodeError:
