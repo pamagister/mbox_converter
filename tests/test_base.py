@@ -1,3 +1,4 @@
+from email.message import EmailMessage
 from unittest.mock import Mock, patch
 
 import pytest
@@ -7,6 +8,7 @@ from mbox_converter.base import (
     parse_date,
     decode_mime_header,
     clean_content,
+    extract_content,
     extract_emails,
 )
 from mbox_converter.base import NAME
@@ -48,6 +50,14 @@ def test_decode_mime_header_encoded():
 def test_clean_content_html():
     html = b"<html><body><p>Hello <b>World</b></p></body></html>"
     assert clean_content(html).strip() == "Hello World"
+
+
+@pytest.mark.parametrize("encoding", ["7bit", "base64", "quoted-printable"])
+def test_extract_content_preserves_literal_equals(encoding):
+    message = EmailMessage()
+    body = "Invoice code=41 and total=20"
+    message.set_content(body, cte=encoding)
+    assert extract_content(message).strip() == body
 
 
 def test_extract_emails_basic():
